@@ -1,4 +1,4 @@
-const CACHE='oneapp-v4';
+const CACHE='oneapp-v7';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512(1).png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET'||u.origin!==location.origin)return;
   if(r.mode==='navigate'){
     // network first so updates arrive; cache is the offline fallback
-    e.respondWith(fetch(r).then(res=>{caches.open(CACHE).then(c=>c.put('./index.html',res.clone()));return res})
+    e.respondWith(fetch(r).then(res=>{if(res.ok)caches.open(CACHE).then(c=>c.put('./index.html',res.clone()));return res})
       .catch(()=>caches.match('./index.html')));
     return;
   }
